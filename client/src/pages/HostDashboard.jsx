@@ -94,12 +94,21 @@ export default function HostDashboard({ state, code, hostToken }) {
                 const guesser = state.players.find((p) => p.id === r.playerId)
                 const guessed = state.players.find((p) => p.id === r.guessedPlayerId)
                 return (
-                  <div key={r.playerId} style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', fontSize: '0.95rem' }}>
-                    <span>{guesser?.avatar}</span>
-                    <span style={{ flex: 1 }}>
-                      {guesser?.name} guessed {guessed ? guessed.name : 'no one'} —{' '}
-                      {r.correct ? <span style={{ color: 'var(--success)' }}>correct (+{r.pointsAwarded})</span> : <span style={{ color: 'var(--danger)' }}>fooled</span>}
-                    </span>
+                  <div key={r.playerId} style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                    <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', fontSize: '0.95rem' }}>
+                      <span>{guesser?.avatar}</span>
+                      <span style={{ flex: 1 }}>
+                        {guesser?.name} guessed {guessed ? guessed.name : 'no one'} —{' '}
+                        {r.correct ? <span style={{ color: 'var(--success)' }}>correct (+{r.pointsAwarded})</span> : <span style={{ color: 'var(--danger)' }}>fooled</span>}
+                      </span>
+                    </div>
+                    {r.drawingDataUrl && (
+                      <img
+                        src={r.drawingDataUrl}
+                        alt={`${guesser?.name}'s doodle`}
+                        style={{ width: '180px', maxWidth: '100%', borderRadius: '8px', border: '1px solid var(--border)' }}
+                      />
+                    )}
                   </div>
                 )
               })}
