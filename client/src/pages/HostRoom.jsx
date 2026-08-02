@@ -6,6 +6,7 @@ import Logo from '../components/Logo.jsx'
 import HostSetup from './HostSetup.jsx'
 import HostDashboard from './HostDashboard.jsx'
 import Results from './Results.jsx'
+import { useDocumentTitle } from '../lib/useDocumentTitle.js'
 
 export default function HostRoom() {
   const { code } = useParams()
@@ -13,6 +14,7 @@ export default function HostRoom() {
   const [state, setState] = useState(null)
   const [connError, setConnError] = useState('')
   const [session] = useState(() => loadHostSession(code))
+  useDocumentTitle(`Room ${code} (Host) — Story Warz`)
 
   const resume = useCallback(() => {
     if (!session?.hostToken) return

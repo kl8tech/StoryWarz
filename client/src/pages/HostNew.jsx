@@ -3,8 +3,10 @@ import { useNavigate } from 'react-router-dom'
 import { emitAck } from '../lib/socket.js'
 import { saveHostSession } from '../lib/storage.js'
 import Logo from '../components/Logo.jsx'
+import { useDocumentTitle } from '../lib/useDocumentTitle.js'
 
 export default function HostNew() {
+  useDocumentTitle('Host a Game — Story Warz')
   const [hostName, setHostName] = useState('Alex')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')

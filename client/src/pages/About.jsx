@@ -1,8 +1,10 @@
 import { useNavigate } from 'react-router-dom'
 import Logo from '../components/Logo.jsx'
+import { useDocumentTitle } from '../lib/useDocumentTitle.js'
 
 export default function About() {
   const navigate = useNavigate()
+  useDocumentTitle('Credits — Story Warz')
   return (
     <div className="page" style={{ alignItems: 'center', gap: '1.5rem' }}>
       <Logo size={1.6} />

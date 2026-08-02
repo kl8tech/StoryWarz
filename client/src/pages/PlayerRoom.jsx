@@ -5,6 +5,7 @@ import { loadPlayerSession } from '../lib/storage.js'
 import Logo from '../components/Logo.jsx'
 import PlayerGame from './PlayerGame.jsx'
 import Results from './Results.jsx'
+import { useDocumentTitle } from '../lib/useDocumentTitle.js'
 
 export default function PlayerRoom() {
   const { code } = useParams()
@@ -12,6 +13,7 @@ export default function PlayerRoom() {
   const [state, setState] = useState(null)
   const [connError, setConnError] = useState('')
   const [session] = useState(() => loadPlayerSession(code))
+  useDocumentTitle(`Room ${code} — Story Warz`)
 
   const resume = useCallback(() => {
     if (!session?.playerId) return

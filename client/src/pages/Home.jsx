@@ -1,8 +1,10 @@
 import { useNavigate } from 'react-router-dom'
 import Logo from '../components/Logo.jsx'
+import { useDocumentTitle } from '../lib/useDocumentTitle.js'
 
 export default function Home() {
   const navigate = useNavigate()
+  useDocumentTitle('Story Warz — Whose Story Is It Anyway?')
   return (
     <div className="page" style={{ justifyContent: 'center', alignItems: 'center', textAlign: 'center', gap: '2rem' }}>
       <Logo size={2.4} />

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /host/
+Disallow: /play/
+Disallow: /join/
+
+Sitemap: https://storywarz.kl8tech.group/sitemap.xml

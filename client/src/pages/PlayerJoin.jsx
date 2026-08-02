@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { emitAck } from '../lib/socket.js'
 import { savePlayerSession } from '../lib/storage.js'
 import Logo from '../components/Logo.jsx'
+import { useDocumentTitle } from '../lib/useDocumentTitle.js'
 
 const AVATARS = ['🎤', '🃏', '🔥', '🎭', '🧨', '🦴', '👹', '🍺', '🐍', '💀']
 
@@ -12,6 +13,7 @@ const RECURRING_PRESETS = [
 ]
 
 export default function PlayerJoin() {
+  useDocumentTitle('Join a Game — Story Warz')
   const params = useParams()
   const [code, setCode] = useState(params.code || '')
   const [name, setName] = useState('')
