@@ -8,7 +8,6 @@ import Scoreboard from '../components/Scoreboard.jsx'
 import DoublePointsFlash from '../components/DoublePointsFlash.jsx'
 
 export default function PlayerGame({ state, code, playerId, playerToken }) {
-  const [tab, setTab] = useState('pick')
   const [selectedId, setSelectedId] = useState(null)
   const [drawing, setDrawing] = useState(null)
   const [error, setError] = useState('')
@@ -17,7 +16,6 @@ export default function PlayerGame({ state, code, playerId, playerToken }) {
   useEffect(() => {
     setSelectedId(null)
     setDrawing(null)
-    setTab('pick')
     setError('')
   }, [state.currentRoundIndex])
 
@@ -33,7 +31,7 @@ export default function PlayerGame({ state, code, playerId, playerToken }) {
         playerId,
         playerToken,
         guessedPlayerId: selectedId,
-        drawingDataUrl: tab === 'draw' ? drawing : null
+        drawingDataUrl: drawing
       })
     } catch (err) {
       setError(err.message)
@@ -79,24 +77,13 @@ export default function PlayerGame({ state, code, playerId, playerToken }) {
 
           {error && <div className="error-banner">{error}</div>}
 
-          <div style={{ display: 'flex', gap: '0.5rem' }}>
-            <button className={`btn ${tab === 'pick' ? '' : 'ghost'}`} onClick={() => setTab('pick')}>
-              Pick a Player
-            </button>
-            <button className={`btn ${tab === 'draw' ? '' : 'ghost'}`} onClick={() => setTab('draw')}>
-              Draw It
-            </button>
-          </div>
+          <p style={{ color: 'var(--text-dim)', margin: 0 }}>Who wrote it?</p>
+          <PlayerGrid players={state.players} selectedId={selectedId} onSelect={setSelectedId} excludeId={playerId} />
 
-          {tab === 'pick' && (
-            <PlayerGrid players={state.players} selectedId={selectedId} onSelect={setSelectedId} excludeId={playerId} />
-          )}
-
-          {tab === 'draw' && (
+          {selectedId && (
             <>
-              <p style={{ color: 'var(--text-dim)' }}>Doodle your guess for the room to see, then still pick who you think it is below.</p>
+              <p style={{ color: 'var(--text-dim)', margin: 0 }}>🎨 Doodle it for the room (optional)</p>
               <DrawCanvas onChange={setDrawing} />
-              <PlayerGrid players={state.players} selectedId={selectedId} onSelect={setSelectedId} excludeId={playerId} />
             </>
           )}
 
