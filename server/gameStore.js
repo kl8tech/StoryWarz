@@ -84,8 +84,10 @@ export function removePlayer(game, playerId) {
 export function addStory(game, text, authorPlayerId) {
   const trimmed = (text || '').trim()
   if (!trimmed) throw new Error('Story text cannot be empty.')
-  if (!game.players.has(authorPlayerId)) throw new Error('Pick a valid author for the story.')
-  const story = { id: nanoid(8), text: trimmed, authorPlayerId }
+  if (authorPlayerId && !game.players.has(authorPlayerId)) {
+    throw new Error('Pick a valid author for the story.')
+  }
+  const story = { id: nanoid(8), text: trimmed, authorPlayerId: authorPlayerId || null }
   game.stories.push(story)
   return story
 }
@@ -94,9 +96,21 @@ export function removeStory(game, storyId) {
   game.stories = game.stories.filter((s) => s.id !== storyId)
 }
 
+export function setStoryAuthor(game, storyId, authorPlayerId) {
+  const story = game.stories.find((s) => s.id === storyId)
+  if (!story) throw new Error('Story not found.')
+  if (authorPlayerId && !game.players.has(authorPlayerId)) {
+    throw new Error('Pick a valid author for the story.')
+  }
+  story.authorPlayerId = authorPlayerId || null
+}
+
 export function startGame(game) {
   if (game.stories.length === 0) throw new Error('Add at least one story before starting.')
   if (game.players.size < 2) throw new Error('Need at least 2 players to start.')
+  if (game.stories.some((s) => !s.authorPlayerId)) {
+    throw new Error('Every story needs an author assigned before you can start.')
+  }
   game.status = 'playing'
   game.currentRoundIndex = 0
   game.roundPhase = 'mystery'

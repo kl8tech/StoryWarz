@@ -5,6 +5,7 @@ import {
   removePlayer,
   addStory,
   removeStory,
+  setStoryAuthor,
   startGame,
   revealStory,
   toggleDoublePoints,
@@ -129,6 +130,18 @@ export function registerSocketHandlers(io) {
         const game = getGame(code)
         requireHost(game, hostToken)
         removeStory(game, storyId)
+        ok(cb, {})
+        broadcastState(io, game)
+      } catch (err) {
+        fail(cb, err)
+      }
+    })
+
+    socket.on('host:setStoryAuthor', ({ code, hostToken, storyId, authorPlayerId } = {}, cb) => {
+      try {
+        const game = getGame(code)
+        requireHost(game, hostToken)
+        setStoryAuthor(game, storyId, authorPlayerId)
         ok(cb, {})
         broadcastState(io, game)
       } catch (err) {
