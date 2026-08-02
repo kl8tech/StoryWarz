@@ -59,13 +59,16 @@ export default function PlayerGame({ state, code, playerId, playerToken }) {
         </div>
       )
     } else if (alreadyLocked) {
+      const guessedPlayer = state.players.find((p) => p.id === state.myLock?.guessedPlayerId)
       content = (
-        <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <StoryDisplay text={state.currentStory?.text} roundNumber={state.roundNumber} totalStories={state.totalStories} doublePoints={state.doublePoints} />
-          <div className="card" style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: '2rem' }}>✅</div>
-            <h3>Locked in!</h3>
-            <p style={{ color: 'var(--text-dim)' }}>Waiting for the rest of the panel...</p>
+        <div className="answer-card">
+          <p className="answer-card-label">Locked in — hold this up for the room!</p>
+          {state.myLock?.drawingDataUrl && (
+            <img src={state.myLock.drawingDataUrl} alt="My drawn answer" className="answer-card-drawing" />
+          )}
+          <div className="answer-card-pick">
+            <span className="answer-card-avatar">{guessedPlayer?.avatar}</span>
+            <span className="answer-card-name">{guessedPlayer?.name}</span>
           </div>
         </div>
       )
@@ -106,22 +109,22 @@ export default function PlayerGame({ state, code, playerId, playerToken }) {
   } else if (state.roundPhase === 'revealed' && state.roundResults) {
     const author = state.players.find((p) => p.id === state.roundResults.authorPlayerId)
     const myResult = state.roundResults.results.find((r) => r.playerId === playerId)
+    const didIScore = isAuthor ? state.roundResults.authorPoints > 0 : Boolean(myResult?.correct)
     content = (
       <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-        <div className="card" style={{ textAlign: 'center' }}>
-          <h3>
+        <div className={`reveal-verdict ${didIScore ? 'verdict-correct' : 'verdict-wrong'}`}>
+          <div className="reveal-verdict-icon">{didIScore ? '✅' : '❌'}</div>
+          <h2>
             It was {author ? `${author.avatar} ${author.name}` : 'unknown'}!
             {state.roundResults.multiplier > 1 && <span className="pill active" style={{ marginLeft: '0.6rem' }}>x{state.roundResults.multiplier}</span>}
-          </h3>
+          </h2>
           {isAuthor && (
-            <p style={{ color: 'var(--accent-2)' }}>
+            <p>
               You fooled {state.roundResults.fooledCount} player(s) → +{state.roundResults.authorPoints} pts
             </p>
           )}
           {!isAuthor && myResult && (
-            <p style={{ color: myResult.correct ? 'var(--success)' : 'var(--danger)' }}>
-              {myResult.correct ? `Correct! +${myResult.pointsAwarded} pts` : "You got fooled — no points this round."}
-            </p>
+            <p>{myResult.correct ? `Correct! +${myResult.pointsAwarded} pts` : "You got fooled — no points this round."}</p>
           )}
         </div>
         <Scoreboard players={state.players} />

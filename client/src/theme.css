@@ -267,3 +267,89 @@ select:focus {
     font-size: 3rem;
   }
 }
+
+/* "Hold this up" card shown on a player's own screen once they've locked in,
+   so it can be flipped around to face the room before the reveal. */
+.answer-card {
+  width: 100%;
+  min-height: 60vh;
+  background: var(--panel);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: 2rem 1.5rem;
+  text-align: center;
+}
+
+.answer-card-label {
+  margin: 0;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.85rem;
+}
+
+.answer-card-drawing {
+  width: 100%;
+  max-width: 420px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+.answer-card-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.answer-card-avatar {
+  font-size: 4.5rem;
+  line-height: 1;
+}
+
+.answer-card-name {
+  font-size: 2.2rem;
+  font-weight: 800;
+}
+
+/* Big room-visible verdict shown on every player's screen once Alex reveals
+   the answer, so screens held up to the audience read clearly at a glance. */
+.reveal-verdict {
+  width: 100%;
+  min-height: 60vh;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  text-align: center;
+  padding: 2rem 1.5rem;
+}
+
+.reveal-verdict h2,
+.reveal-verdict p {
+  margin: 0;
+}
+
+.reveal-verdict-icon {
+  font-size: 4.5rem;
+  line-height: 1;
+}
+
+.verdict-correct {
+  background: radial-gradient(circle at 50% 25%, #1c8f4f, #0d3a22 70%);
+  color: #eafff2;
+}
+
+.verdict-wrong {
+  background: radial-gradient(circle at 50% 25%, #b3273f, #4a0d16 70%);
+  color: #ffecec;
+}
