@@ -5,6 +5,9 @@
   "type": "module",
   "description": "Story Warz - digital storytelling guessing game",
   "workspaces": ["client"],
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "dev": "concurrently -n SERVER,CLIENT -c blue,magenta \"npm:dev:server\" \"npm:dev:client\"",
     "dev:server": "node server/index.js",
