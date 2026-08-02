@@ -1,0 +1,136 @@
+import { useEffect, useState } from 'react'
+import { emitAck } from '../lib/socket.js'
+import MysteryScreen from '../components/MysteryScreen.jsx'
+import StoryDisplay from '../components/StoryDisplay.jsx'
+import PlayerGrid from '../components/PlayerGrid.jsx'
+import DrawCanvas from '../components/DrawCanvas.jsx'
+import Scoreboard from '../components/Scoreboard.jsx'
+
+export default function PlayerGame({ state, code, playerId, playerToken }) {
+  const [tab, setTab] = useState('pick')
+  const [selectedId, setSelectedId] = useState(null)
+  const [drawing, setDrawing] = useState(null)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    setSelectedId(null)
+    setDrawing(null)
+    setTab('pick')
+    setError('')
+  }, [state.currentRoundIndex])
+
+  const isAuthor = state.you?.isAuthorThisRound
+  const alreadyLocked = Boolean(state.myLock)
+
+  async function handleLock() {
+    setBusy(true)
+    setError('')
+    try {
+      await emitAck('player:lockAnswer', {
+        code,
+        playerId,
+        playerToken,
+        guessedPlayerId: selectedId,
+        drawingDataUrl: tab === 'draw' ? drawing : null
+      })
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (state.roundPhase === 'mystery') {
+    return <MysteryScreen roundNumber={state.roundNumber} totalStories={state.totalStories} />
+  }
+
+  if (state.roundPhase === 'story') {
+    if (isAuthor) {
+      return (
+        <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          <StoryDisplay text={state.currentStory?.text} roundNumber={state.roundNumber} totalStories={state.totalStories} doublePoints={state.doublePoints} />
+          <div className="card" style={{ textAlign: 'center' }}>
+            <div style={{ fontSize: '2.5rem' }}>😈</div>
+            <h3>This one's yours!</h3>
+            <p style={{ color: 'var(--text-dim)' }}>Play it cool — the more people you fool, the more points you score.</p>
+          </div>
+        </div>
+      )
+    }
+
+    if (alreadyLocked) {
+      return (
+        <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          <StoryDisplay text={state.currentStory?.text} roundNumber={state.roundNumber} totalStories={state.totalStories} doublePoints={state.doublePoints} />
+          <div className="card" style={{ textAlign: 'center' }}>
+            <div style={{ fontSize: '2rem' }}>✅</div>
+            <h3>Locked in!</h3>
+            <p style={{ color: 'var(--text-dim)' }}>Waiting for the rest of the panel...</p>
+          </div>
+        </div>
+      )
+    }
+
+    return (
+      <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <StoryDisplay text={state.currentStory?.text} roundNumber={state.roundNumber} totalStories={state.totalStories} doublePoints={state.doublePoints} />
+
+        {error && <div className="error-banner">{error}</div>}
+
+        <div style={{ display: 'flex', gap: '0.5rem' }}>
+          <button className={`btn ${tab === 'pick' ? '' : 'ghost'}`} onClick={() => setTab('pick')}>
+            Pick a Player
+          </button>
+          <button className={`btn ${tab === 'draw' ? '' : 'ghost'}`} onClick={() => setTab('draw')}>
+            Draw It
+          </button>
+        </div>
+
+        {tab === 'pick' && (
+          <PlayerGrid players={state.players} selectedId={selectedId} onSelect={setSelectedId} excludeId={playerId} />
+        )}
+
+        {tab === 'draw' && (
+          <>
+            <p style={{ color: 'var(--text-dim)' }}>Doodle your guess for the room to see, then still pick who you think it is below.</p>
+            <DrawCanvas onChange={setDrawing} />
+            <PlayerGrid players={state.players} selectedId={selectedId} onSelect={setSelectedId} excludeId={playerId} />
+          </>
+        )}
+
+        <button className="btn gold" disabled={busy || !selectedId} onClick={handleLock} style={{ fontSize: '1.1rem', padding: '1em' }}>
+          {busy ? 'Locking in...' : 'Lock In Answer'}
+        </button>
+      </div>
+    )
+  }
+
+  if (state.roundPhase === 'revealed' && state.roundResults) {
+    const author = state.players.find((p) => p.id === state.roundResults.authorPlayerId)
+    const myResult = state.roundResults.results.find((r) => r.playerId === playerId)
+    return (
+      <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <div className="card" style={{ textAlign: 'center' }}>
+          <h3>
+            It was {author ? `${author.avatar} ${author.name}` : 'unknown'}!
+            {state.roundResults.multiplier > 1 && <span className="pill active" style={{ marginLeft: '0.6rem' }}>x{state.roundResults.multiplier}</span>}
+          </h3>
+          {isAuthor && (
+            <p style={{ color: 'var(--accent-2)' }}>
+              You fooled {state.roundResults.fooledCount} player(s) → +{state.roundResults.authorPoints} pts
+            </p>
+          )}
+          {!isAuthor && myResult && (
+            <p style={{ color: myResult.correct ? 'var(--success)' : 'var(--danger)' }}>
+              {myResult.correct ? `Correct! +${myResult.pointsAwarded} pts` : "You got fooled — no points this round."}
+            </p>
+          )}
+        </div>
+        <Scoreboard players={state.players} />
+      </div>
+    )
+  }
+
+  return null
+}
