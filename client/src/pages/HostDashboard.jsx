@@ -3,6 +3,7 @@ import { emitAck } from '../lib/socket.js'
 import MysteryScreen from '../components/MysteryScreen.jsx'
 import StoryDisplay from '../components/StoryDisplay.jsx'
 import Scoreboard from '../components/Scoreboard.jsx'
+import DoublePointsFlash from '../components/DoublePointsFlash.jsx'
 
 export default function HostDashboard({ state, code, hostToken }) {
   const [error, setError] = useState('')
@@ -27,6 +28,7 @@ export default function HostDashboard({ state, code, hostToken }) {
 
   return (
     <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+      <DoublePointsFlash active={state.doublePoints} />
       {error && <div className="error-banner">{error}</div>}
 
       {state.roundPhase === 'mystery' && (

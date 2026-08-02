@@ -5,6 +5,7 @@ import StoryDisplay from '../components/StoryDisplay.jsx'
 import PlayerGrid from '../components/PlayerGrid.jsx'
 import DrawCanvas from '../components/DrawCanvas.jsx'
 import Scoreboard from '../components/Scoreboard.jsx'
+import DoublePointsFlash from '../components/DoublePointsFlash.jsx'
 
 export default function PlayerGame({ state, code, playerId, playerToken }) {
   const [tab, setTab] = useState('pick')
@@ -41,13 +42,13 @@ export default function PlayerGame({ state, code, playerId, playerToken }) {
     }
   }
 
-  if (state.roundPhase === 'mystery') {
-    return <MysteryScreen roundNumber={state.roundNumber} totalStories={state.totalStories} />
-  }
+  let content = null
 
-  if (state.roundPhase === 'story') {
+  if (state.roundPhase === 'mystery') {
+    content = <MysteryScreen roundNumber={state.roundNumber} totalStories={state.totalStories} />
+  } else if (state.roundPhase === 'story') {
     if (isAuthor) {
-      return (
+      content = (
         <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <StoryDisplay text={state.currentStory?.text} roundNumber={state.roundNumber} totalStories={state.totalStories} doublePoints={state.doublePoints} />
           <div className="card" style={{ textAlign: 'center' }}>
@@ -57,10 +58,8 @@ export default function PlayerGame({ state, code, playerId, playerToken }) {
           </div>
         </div>
       )
-    }
-
-    if (alreadyLocked) {
-      return (
+    } else if (alreadyLocked) {
+      content = (
         <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <StoryDisplay text={state.currentStory?.text} roundNumber={state.roundNumber} totalStories={state.totalStories} doublePoints={state.doublePoints} />
           <div className="card" style={{ textAlign: 'center' }}>
@@ -70,46 +69,44 @@ export default function PlayerGame({ state, code, playerId, playerToken }) {
           </div>
         </div>
       )
-    }
+    } else {
+      content = (
+        <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          <StoryDisplay text={state.currentStory?.text} roundNumber={state.roundNumber} totalStories={state.totalStories} doublePoints={state.doublePoints} />
 
-    return (
-      <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-        <StoryDisplay text={state.currentStory?.text} roundNumber={state.roundNumber} totalStories={state.totalStories} doublePoints={state.doublePoints} />
+          {error && <div className="error-banner">{error}</div>}
 
-        {error && <div className="error-banner">{error}</div>}
+          <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <button className={`btn ${tab === 'pick' ? '' : 'ghost'}`} onClick={() => setTab('pick')}>
+              Pick a Player
+            </button>
+            <button className={`btn ${tab === 'draw' ? '' : 'ghost'}`} onClick={() => setTab('draw')}>
+              Draw It
+            </button>
+          </div>
 
-        <div style={{ display: 'flex', gap: '0.5rem' }}>
-          <button className={`btn ${tab === 'pick' ? '' : 'ghost'}`} onClick={() => setTab('pick')}>
-            Pick a Player
-          </button>
-          <button className={`btn ${tab === 'draw' ? '' : 'ghost'}`} onClick={() => setTab('draw')}>
-            Draw It
+          {tab === 'pick' && (
+            <PlayerGrid players={state.players} selectedId={selectedId} onSelect={setSelectedId} excludeId={playerId} />
+          )}
+
+          {tab === 'draw' && (
+            <>
+              <p style={{ color: 'var(--text-dim)' }}>Doodle your guess for the room to see, then still pick who you think it is below.</p>
+              <DrawCanvas onChange={setDrawing} />
+              <PlayerGrid players={state.players} selectedId={selectedId} onSelect={setSelectedId} excludeId={playerId} />
+            </>
+          )}
+
+          <button className="btn gold" disabled={busy || !selectedId} onClick={handleLock} style={{ fontSize: '1.1rem', padding: '1em' }}>
+            {busy ? 'Locking in...' : 'Lock In Answer'}
           </button>
         </div>
-
-        {tab === 'pick' && (
-          <PlayerGrid players={state.players} selectedId={selectedId} onSelect={setSelectedId} excludeId={playerId} />
-        )}
-
-        {tab === 'draw' && (
-          <>
-            <p style={{ color: 'var(--text-dim)' }}>Doodle your guess for the room to see, then still pick who you think it is below.</p>
-            <DrawCanvas onChange={setDrawing} />
-            <PlayerGrid players={state.players} selectedId={selectedId} onSelect={setSelectedId} excludeId={playerId} />
-          </>
-        )}
-
-        <button className="btn gold" disabled={busy || !selectedId} onClick={handleLock} style={{ fontSize: '1.1rem', padding: '1em' }}>
-          {busy ? 'Locking in...' : 'Lock In Answer'}
-        </button>
-      </div>
-    )
-  }
-
-  if (state.roundPhase === 'revealed' && state.roundResults) {
+      )
+    }
+  } else if (state.roundPhase === 'revealed' && state.roundResults) {
     const author = state.players.find((p) => p.id === state.roundResults.authorPlayerId)
     const myResult = state.roundResults.results.find((r) => r.playerId === playerId)
-    return (
+    content = (
       <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
         <div className="card" style={{ textAlign: 'center' }}>
           <h3>
@@ -132,5 +129,10 @@ export default function PlayerGame({ state, code, playerId, playerToken }) {
     )
   }
 
-  return null
+  return (
+    <>
+      <DoublePointsFlash active={state.doublePoints} />
+      {content}
+    </>
+  )
 }

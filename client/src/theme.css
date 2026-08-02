@@ -196,3 +196,74 @@ select:focus {
 .pulse {
   animation: pulse 1.6s ease-in-out infinite;
 }
+
+@keyframes dp-flash-bg {
+  0%,
+  100% {
+    background: rgba(255, 45, 85, 0);
+  }
+  50% {
+    background: rgba(255, 45, 85, 0.35);
+  }
+}
+
+@keyframes dp-pop {
+  0% {
+    transform: scale(0.6) rotate(-3deg);
+    opacity: 0;
+  }
+  15% {
+    transform: scale(1.15) rotate(2deg);
+    opacity: 1;
+  }
+  25% {
+    transform: scale(1) rotate(0deg);
+  }
+  85% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.05) rotate(0deg);
+    opacity: 0;
+  }
+}
+
+.dp-flash-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  animation: dp-flash-bg 0.4s ease-in-out 4;
+}
+
+.dp-flash-content {
+  text-align: center;
+  animation: dp-pop 2.2s ease-out forwards;
+}
+
+.dp-flash-icon {
+  font-size: 4rem;
+  filter: drop-shadow(0 0 12px rgba(255, 176, 32, 0.7));
+}
+
+.dp-flash-text {
+  font-family: Impact, 'Arial Black', 'Segoe UI', sans-serif;
+  font-size: 4rem;
+  line-height: 0.95;
+  color: var(--accent-2);
+  letter-spacing: 0.05em;
+  text-shadow: 0 0 20px rgba(255, 176, 32, 0.85), 0 0 44px rgba(255, 45, 85, 0.65);
+}
+
+@media (max-width: 480px) {
+  .dp-flash-text {
+    font-size: 2.8rem;
+  }
+  .dp-flash-icon {
+    font-size: 3rem;
+  }
+}
